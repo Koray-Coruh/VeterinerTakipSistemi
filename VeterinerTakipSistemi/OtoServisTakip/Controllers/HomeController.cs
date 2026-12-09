@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
-using OtoServisTakip.Models;
+using VeterinerTakipSistemi.Models;
 using System.Diagnostics;
 
-namespace OtoServisTakip.Controllers
+namespace VeterinerTakipSistemi.Controllers
 {
     public class HomeController : Controller
     {

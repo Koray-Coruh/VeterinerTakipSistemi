@@ -1,4 +1,4 @@
-namespace OtoServisTakip.Models
+namespace VeterinerTakipSistemi.Models
 {
     public class ErrorViewModel
     {

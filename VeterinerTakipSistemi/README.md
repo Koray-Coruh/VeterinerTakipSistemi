@@ -3,7 +3,7 @@
 - **Öğrenci Numarası:** B241210080
 - **Adı Soyadı:** Koray Çoruh
 - **Ders Grubu:** [Ders Grubunu Yaz]
-- **GitHub Bağlantısı:** https://github.com/Koray-Coruh/OtoServisTakip.git
+- **GitHub Bağlantısı:** https://github.com/Koray-Coruh/VeterinerTakipSistemi.git
 
 ## Proje Hakkında
 ASP.NET Core MVC (.NET 10) kullanılarak geliştirilen **Oto Servis & Bakım Takip Sistemi**; araç sahiplerinin araçlarını kaydedebileceği, periyodik bakım ve arıza geçmişini takip edebileceği ve uzman ustalardan randevu alabileceği bir web uygulamasıdır.
