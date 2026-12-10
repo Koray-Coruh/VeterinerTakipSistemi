@@ -1,0 +1,28 @@
+﻿@model VeterinerTakipSistemi.Models.Hizmet
+@{
+    ViewData["Title"] = "Yeni Hizmet Ekle";
+}
+
+<h2>Yeni Hizmet Ekle</h2>
+<hr />
+<form asp-action="Create" method="post" class="col-md-6">
+    <div class="mb-3">
+        <label asp-for="Ad" class="form-label">Hizmet Adı</label>
+        <input asp-for="Ad" class="form-control" />
+        <span asp-validation-for="Ad" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Aciklama" class="form-label">Açıklama</label>
+        <textarea asp-for="Aciklama" class="form-control" rows="3"></textarea>
+    </div>
+    <div class="mb-3">
+        <label asp-for="SureDakika" class="form-label">Süre (Dakika)</label>
+        <input asp-for="SureDakika" type="number" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Ucret" class="form-label">Ücret (₺)</label>
+        <input asp-for="Ucret" type="number" step="0.01" class="form-control" />
+    </div>
+    <button type="submit" class="btn btn-success">Kaydet</button>
+    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+</form>
