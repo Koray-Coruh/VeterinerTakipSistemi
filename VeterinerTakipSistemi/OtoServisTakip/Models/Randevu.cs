@@ -7,20 +7,6 @@ namespace VeterinerTakipSistemi.Models
         public int Id { get; set; }
 
         [Required]
-        public DateTime TarihSaat { get; set; }
-
-        public int SureDakika { get; set; }
-        public decimal Ucret { get; set; }
-
-        // "Bekliyor", "Onaylandi", "Reddedildi", "Tamamlandi"
-        [Required]
-        [StringLength(20)]
-        public string Durum { get; set; } = "Bekliyor";
-
-        [StringLength(1000)]
-        public string? MuayeneNotu { get; set; }
-
-        [Required]
         public int EvcilHayvanId { get; set; }
         public EvcilHayvan? EvcilHayvan { get; set; }
 
@@ -31,5 +17,14 @@ namespace VeterinerTakipSistemi.Models
         [Required]
         public int HizmetId { get; set; }
         public Hizmet? Hizmet { get; set; }
+
+        [Required]
+        public DateTime RandevuTarihi { get; set; }
+
+        public decimal Ucret { get; set; }
+
+        public string Durum { get; set; } = "Bekliyor";
+
+        public string? MuayeneNotu { get; set; }
     }
 }

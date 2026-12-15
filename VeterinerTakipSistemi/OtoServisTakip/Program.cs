@@ -24,6 +24,13 @@ builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
 
 builder.Services.AddControllersWithViews();
 
+builder.Services.AddScoped<VeterinerTakipSistemi.Services.RandevuService>();
+
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .WithToolsFromAssembly();
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
@@ -43,8 +50,10 @@ app.MapStaticAssets();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
+
+
     .WithStaticAssets();
 
 await DbSeeder.SeedAsync(app.Services);
-
+app.MapMcp("/mcp").RequireAuthorization();
 app.Run();

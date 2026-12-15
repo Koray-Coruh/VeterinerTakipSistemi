@@ -1,0 +1,34 @@
+﻿@model VeterinerTakipSistemi.Models.AsiKaydi
+@{
+    ViewData["Title"] = "Aşı Kaydı Düzenle";
+}
+
+<h2>Aşı Kaydı Düzenle</h2>
+<hr />
+<form asp-action="Edit" method="post" class="col-md-6">
+    <input type="hidden" asp-for="Id" />
+    <div class="mb-3">
+        <label asp-for="EvcilHayvanId" class="form-label">Evcil Hayvan</label>
+        <select asp-for="EvcilHayvanId" asp-items="ViewBag.EvcilHayvanId" class="form-select"></select>
+    </div>
+    <div class="mb-3">
+        <label asp-for="AsiAdi" class="form-label">Aşı Adı</label>
+        <input asp-for="AsiAdi" class="form-control" />
+        <span asp-validation-for="AsiAdi" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="YapildigiTarih" class="form-label">Yapıldığı Tarih</label>
+        <input asp-for="YapildigiTarih" type="date" class="form-control" />
+        <span asp-validation-for="YapildigiTarih" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="SonrakiDozTarihi" class="form-label">Sonraki Doz Tarihi</label>
+        <input asp-for="SonrakiDozTarihi" type="date" class="form-control" />
+    </div>
+    <button type="submit" class="btn btn-primary">Güncelle</button>
+    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

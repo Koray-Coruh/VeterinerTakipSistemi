@@ -49,8 +49,20 @@ namespace VeterinerTakipSistemi.Data
             if (!context.Veterinerler.Any())
             {
                 context.Veterinerler.AddRange(
-                    new Veteriner { AdSoyad = "Dr. Ahmet Yılmaz", UzmanlikAlani = "Cerrahi", CalismaSaatleri = "09:00 - 18:00" },
-                    new Veteriner { AdSoyad = "Dr. Zeynep Kaya", UzmanlikAlani = "Dahiliye ve Aşı", CalismaSaatleri = "10:00 - 19:00" }
+                    new Veteriner
+                    {
+                        AdSoyad = "Dr. Ahmet Yılmaz",
+                        UzmanlikAlani = "Cerrahi",
+                        BaslangicSaati = new TimeSpan(9, 0, 0),
+                        BitisSaati = new TimeSpan(18, 0, 0)
+                    },
+                    new Veteriner
+                    {
+                        AdSoyad = "Dr. Zeynep Kaya",
+                        UzmanlikAlani = "Dahiliye ve Aşı",
+                        BaslangicSaati = new TimeSpan(10, 0, 0),
+                        BitisSaati = new TimeSpan(19, 0, 0)
+                    }
                 );
                 await context.SaveChangesAsync();
             }
