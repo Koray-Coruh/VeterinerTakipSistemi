@@ -4,67 +4,118 @@
     bool isStaff = User.IsInRole("Admin") || User.IsInRole("Veteriner");
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2>Randevular</h2>
-    <a asp-action="Create" class="btn btn-primary">+ Yeni Randevu Al</a>
+<div class="vet-page-header">
+    <div>
+        <h2 class="vet-page-title"><i class="bi bi-calendar2-check text-primary me-2"></i>Randevu Yönetimi</h2>
+        <p class="vet-page-subtitle">Klinik randevu durumlarını, muayene notlarını ve hizmet ücretlerini görüntüleyin.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-success">
+        <i class="bi bi-calendar-plus"></i>Yeni Randevu Al
+    </a>
 </div>
 
-@if (TempData["Basari"] != null)
-{
-    <div class="alert alert-success">@TempData["Basari"]</div>
-}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="vet-filter-pill active" data-vet-filter-group="randevu" data-vet-filter="ALL">Tümü (@Model.Count())</button>
+        <button type="button" class="vet-filter-pill" data-vet-filter-group="randevu" data-vet-filter="Bekliyor">Bekleyen (@Model.Count(x => x.Durum == "Bekliyor"))</button>
+        <button type="button" class="vet-filter-pill" data-vet-filter-group="randevu" data-vet-filter="Onaylandı">Onaylı (@Model.Count(x => x.Durum == "Onaylandı"))</button>
+        <button type="button" class="vet-filter-pill" data-vet-filter-group="randevu" data-vet-filter="Tamamlandı">Tamamlanan (@Model.Count(x => x.Durum == "Tamamlandı"))</button>
+        <button type="button" class="vet-filter-pill" data-vet-filter-group="randevu" data-vet-filter="Reddedildi">Reddedilen (@Model.Count(x => x.Durum == "Reddedildi"))</button>
+    </div>
+    <input type="text" class="form-control form-control-sm" style="width: 220px;" placeholder="Hayvan, hekim veya hizmet ara..." data-vet-search=".vet-randevu-row" />
+</div>
 
-<table class="table table-bordered table-striped align-middle">
-    <thead class="table-dark">
-        <tr>
-            <th>Tarih / Saat</th>
-            <th>Evcil Hayvan</th>
-            <th>Veteriner</th>
-            <th>Hizmet</th>
-            <th>Ücret</th>
-            <th>Durum</th>
-            <th>Muayene Notu</th>
-            <th>İşlemler</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td>@item.RandevuTarihi.ToString("dd.MM.yyyy HH:mm")</td>
-                <td>@item.EvcilHayvan?.Ad</td>
-                <td>@item.Veteriner?.AdSoyad</td>
-                <td>@item.Hizmet?.Ad</td>
-                <td>@item.Ucret.ToString("N2") ₺</td>
-                <td>
-                    <span class="badge @(item.Durum == "Onaylandı" ? "bg-success" : item.Durum == "Reddedildi" ? "bg-danger" : item.Durum == "Tamamlandı" ? "bg-primary" : "bg-warning text-dark")">
-                        @item.Durum
-                    </span>
-                </td>
-                <td>@(string.IsNullOrEmpty(item.MuayeneNotu) ? "-" : item.MuayeneNotu)</td>
-                <td>
-                    @if (isStaff && item.Durum == "Bekliyor")
+@if (!Model.Any())
+{
+    <div class="vet-empty-state">
+        <div class="icon-box bg-primary bg-opacity-10 text-primary mx-auto mb-3" style="width: 64px; height: 64px; font-size: 1.8rem;">
+            <i class="bi bi-calendar-x"></i>
+        </div>
+        <h4 class="fw-bold mb-2">Kayıtlı Randevu Bulunamadı</h4>
+        <p class="text-muted mb-4">Uygun hekim ve müsait saat seçerek hemen yeni bir randevu oluşturabilirsiniz.</p>
+        <a asp-action="Create" class="btn btn-success">
+            <i class="bi bi-calendar-plus"></i>İlk Randevuyu Oluştur
+        </a>
+    </div>
+}
+else
+{
+    <div class="vet-table-wrap">
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Tarih / Saat</th>
+                        <th>Evcil Hayvan</th>
+                        <th>Veteriner Hekim</th>
+                        <th>Hizmet</th>
+                        <th>Ücret</th>
+                        <th>Durum</th>
+                        <th>Muayene Notu</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
                     {
-                        <form asp-action="DurumGuncelle" method="post" class="d-inline">
-                            <input type="hidden" name="id" value="@item.Id" />
-                            <input type="hidden" name="durum" value="Onaylandı" />
-                            <button type="submit" class="btn btn-sm btn-success">Onayla</button>
-                        </form>
-                        <form asp-action="DurumGuncelle" method="post" class="d-inline">
-                            <input type="hidden" name="id" value="@item.Id" />
-                            <input type="hidden" name="durum" value="Reddedildi" />
-                            <button type="submit" class="btn btn-sm btn-danger">Reddet</button>
-                        </form>
+                        <tr class="vet-randevu-row" data-vet-item-group="randevu" data-vet-status="@item.Durum">
+                            <td>
+                                <div class="fw-bold text-dark">@item.RandevuTarihi.ToString("dd.MM.yyyy")</div>
+                                <div class="small text-primary fw-semibold"><i class="bi bi-clock me-1"></i>@item.RandevuTarihi.ToString("HH:mm")</div>
+                            </td>
+                            <td class="fw-semibold">@item.EvcilHayvan?.Ad</td>
+                            <td>@item.Veteriner?.AdSoyad</td>
+                            <td><span class="badge bg-light text-dark border">@item.Hizmet?.Ad</span></td>
+                            <td class="fw-bold text-success">@item.Ucret.ToString("N2") ₺</td>
+                            <td>
+                                <span class="badge @(item.Durum == "Onaylandı" ? "bg-success" : item.Durum == "Reddedildi" ? "bg-danger" : item.Durum == "Tamamlandı" ? "bg-primary" : "bg-warning text-dark")">
+                                    @item.Durum
+                                </span>
+                            </td>
+                            <td class="small" style="max-width: 240px;">
+                                @if (string.IsNullOrEmpty(item.MuayeneNotu))
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                                else
+                                {
+                                    <span class="text-dark"><i class="bi bi-journal-medical text-info me-1"></i>@item.MuayeneNotu</span>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                @if (isStaff && item.Durum == "Bekliyor")
+                                {
+                                    <form asp-action="DurumGuncelle" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <input type="hidden" name="durum" value="Onaylandı" />
+                                        <button type="submit" class="btn btn-sm btn-success">
+                                            <i class="bi bi-check-lg"></i>Onayla
+                                        </button>
+                                    </form>
+                                    <form asp-action="DurumGuncelle" method="post" class="d-inline">
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <input type="hidden" name="durum" value="Reddedildi" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-x-lg"></i>
+                                        </button>
+                                    </form>
+                                }
+                                @if (isStaff && (item.Durum == "Onaylandı" || item.Durum == "Tamamlandı"))
+                                {
+                                    <a asp-action="MuayeneNotu" asp-route-id="@item.Id" class="btn btn-sm btn-primary">
+                                        <i class="bi bi-journal-plus"></i>Not Gir
+                                    </a>
+                                }
+                                <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Bu randevuyu silmek istediğinize emin misiniz?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Sil">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
                     }
-                    @if (isStaff && (item.Durum == "Onaylandı" || item.Durum == "Tamamlandı"))
-                    {
-                        <a asp-action="MuayeneNotu" asp-route-id="@item.Id" class="btn btn-sm btn-info text-white">Not Gir</a>
-                    }
-                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Randevuyu iptal etmek istiyor musunuz?');">
-                        <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
-                    </form>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

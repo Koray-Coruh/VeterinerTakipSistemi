@@ -20,5 +20,10 @@ namespace VeterinerTakipSistemi.Models
 
         [DataType(DataType.Date)]
         public DateTime? SonrakiDozTarihi { get; set; }
+
+        public string Durum { get; set; } = "Bekliyor";
+
+        [StringLength(250)]
+        public string? Notlar { get; set; }
     }
 }

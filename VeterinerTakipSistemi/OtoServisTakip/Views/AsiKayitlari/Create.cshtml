@@ -3,30 +3,73 @@
     ViewData["Title"] = "Yeni Aşı Kaydı";
 }
 
-<h2>Yeni Aşı Kaydı</h2>
-<hr />
-<form asp-action="Create" method="post" class="col-md-6">
-    <div class="mb-3">
-        <label asp-for="EvcilHayvanId" class="form-label">Evcil Hayvan</label>
-        <select asp-for="EvcilHayvanId" asp-items="ViewBag.EvcilHayvanId" class="form-select"></select>
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="vet-form-card">
+            <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+                <div class="icon-box bg-success bg-opacity-10 text-success">
+                    <i class="bi bi-shield-plus"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold mb-0">Yeni Aşı Kaydı Oluştur</h3>
+                    <p class="text-muted small mb-0">
+                        @(User.IsInRole("Admin") || User.IsInRole("Veteriner")
+                            ? "Personel girişi olduğu için kayıt doğrudan onaylı olarak eklenecektir."
+                            : "Eklediğiniz aşı kaydı veteriner hekim kontrolü sonrası onaylanacaktır.")
+                    </p>
+                </div>
+            </div>
+
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="EvcilHayvanId" class="form-label">Evcil Hayvan</label>
+                        <select asp-for="EvcilHayvanId" asp-items="ViewBag.EvcilHayvanId" class="form-select"></select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="AsiAdi" class="form-label">Aşı Adı</label>
+                        <input asp-for="AsiAdi" list="asiListesi" class="form-control" placeholder="Örn: Karma Aşı, Kuduz Aşısı" />
+                        <datalist id="asiListesi">
+                            <option value="Karma Aşı"></option>
+                            <option value="Kuduz Aşısı"></option>
+                            <option value="İç-Dış Parazit"></option>
+                            <option value="Lösemi Aşısı"></option>
+                            <option value="Bronşin Aşısı"></option>
+                        </datalist>
+                        <span asp-validation-for="AsiAdi" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="YapildigiTarih" class="form-label">Yapıldığı Tarih</label>
+                        <input asp-for="YapildigiTarih" type="date" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="YapildigiTarih" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="SonrakiDozTarihi" class="form-label">Sonraki Doz Tarihi (Opsiyonel)</label>
+                        <input asp-for="SonrakiDozTarihi" type="date" class="form-control" />
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Notlar" class="form-label">Klinik / Parti Seri No Notu</label>
+                        <input asp-for="Notlar" class="form-control" placeholder="Örn: Dış klinikte uygulandı / Aşı pasaportu seri no" />
+                        <span asp-validation-for="Notlar" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                    <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-lg"></i>Aşı Kaydını Kaydet
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
-    <div class="mb-3">
-        <label asp-for="AsiAdi" class="form-label">Aşı Adı</label>
-        <input asp-for="AsiAdi" class="form-control" />
-        <span asp-validation-for="AsiAdi" class="text-danger"></span>
-    </div>
-    <div class="mb-3">
-        <label asp-for="YapildigiTarih" class="form-label">Yapıldığı Tarih</label>
-        <input asp-for="YapildigiTarih" type="date" class="form-control" />
-        <span asp-validation-for="YapildigiTarih" class="text-danger"></span>
-    </div>
-    <div class="mb-3">
-        <label asp-for="SonrakiDozTarihi" class="form-label">Sonraki Doz Tarihi (Opsiyonel)</label>
-        <input asp-for="SonrakiDozTarihi" type="date" class="form-control" />
-    </div>
-    <button type="submit" class="btn btn-success">Kaydet</button>
-    <a asp-action="Index" class="btn btn-secondary">İptal</a>
-</form>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

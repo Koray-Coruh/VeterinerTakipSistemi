@@ -1,31 +1,480 @@
-html {
-  font-size: 14px;
+:root {
+    --vet-bg: #f1f5f9;
+    --vet-surface: #ffffff;
+    --vet-surface-soft: #f8fafc;
+    --vet-dark: #0b1324;
+    --vet-navy: #111c35;
+    --vet-primary: #0284c7;
+    --vet-primary-light: #38bdf8;
+    --vet-primary-dark: #0369a1;
+    --vet-teal: #0d9488;
+    --vet-accent: #10b981;
+    --vet-warning: #f59e0b;
+    --vet-danger: #ef4444;
+    --vet-text: #0f172a;
+    --vet-text-secondary: #475569;
+    --vet-muted: #64748b;
+    --vet-border: #e2e8f0;
+    --vet-radius: 16px;
+    --vet-radius-sm: 10px;
+    --vet-shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+    --vet-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.07);
+    --vet-shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.18);
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+* {
+    box-sizing: border-box;
 }
 
 body {
-  margin-bottom: 60px;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: var(--vet-bg);
+    background-image: radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.06) 0px, transparent 45%), radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.05) 0px, transparent 45%);
+    color: var(--vet-text);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.6;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+/* ==================== NAVBAR ==================== */
+.vet-navbar {
+    background: rgba(11, 19, 36, 0.95);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 0.7rem 0;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+.vet-brand-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #0ea5e9 0%, #10b981 100%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(14, 165, 233, 0.35);
+}
+
+.vet-navbar .navbar-brand {
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    font-size: 1.25rem;
+    color: #ffffff !important;
+}
+
+.vet-navbar .nav-link {
+    color: #cbd5e1 !important;
+    font-weight: 500;
+    font-size: 0.92rem;
+    padding: 0.5rem 0.85rem !important;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+    .vet-navbar .nav-link:hover {
+        color: #ffffff !important;
+        background: rgba(255, 255, 255, 0.09);
+    }
+
+    .vet-navbar .nav-link.active {
+        color: #ffffff !important;
+        background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(16, 185, 129, 0.2));
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        font-weight: 600;
+    }
+
+    .vet-navbar .nav-link.admin-link {
+        color: #fcd34d !important;
+    }
+
+        .vet-navbar .nav-link.admin-link.active,
+        .vet-navbar .nav-link.admin-link:hover {
+            background: rgba(251, 191, 36, 0.14);
+            color: #fde68a !important;
+        }
+
+.vet-user-pill {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #f1f5f9;
+    padding: 0.38rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+/* ==================== HERO & LANDING ==================== */
+.vet-hero {
+    background: linear-gradient(135deg, #0b1324 0%, #162447 52%, #0369a1 100%);
+    color: #ffffff;
+    border-radius: 24px;
+    padding: 3.75rem 3rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--vet-shadow-lg);
+}
+
+    .vet-hero::before {
+        content: "";
+        position: absolute;
+        bottom: -35%;
+        left: -8%;
+        width: 340px;
+        height: 340px;
+        background: radial-gradient(circle, rgba(16, 185, 129, 0.22) 0%, transparent 70%);
+        pointer-events: none;
+    }
+
+    .vet-hero::after {
+        content: "";
+        position: absolute;
+        top: -35%;
+        right: -8%;
+        width: 460px;
+        height: 460px;
+        background: radial-gradient(circle, rgba(56, 189, 248, 0.32) 0%, transparent 70%);
+        pointer-events: none;
+    }
+
+.vet-hero-glass {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 18px;
+    padding: 1.5rem;
+}
+
+/* ==================== PAGE HEADER BAR ==================== */
+.vet-page-header {
+    background: var(--vet-surface);
+    border: 1px solid var(--vet-border);
+    border-radius: var(--vet-radius);
+    padding: 1.35rem 1.65rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--vet-shadow-sm);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.vet-page-title {
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--vet-text);
+    margin: 0;
+}
+
+.vet-page-subtitle {
+    color: var(--vet-muted);
+    font-size: 0.9rem;
+    margin: 0.2rem 0 0 0;
+}
+
+/* ==================== CARDS & KPI ==================== */
+.card, .vet-card {
+    background: var(--vet-surface);
+    border: 1px solid var(--vet-border);
+    border-radius: var(--vet-radius);
+    box-shadow: var(--vet-shadow);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+    .vet-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 18px 36px -8px rgba(15, 23, 42, 0.12);
+        border-color: #cbd5e1;
+    }
+
+.vet-kpi-card {
+    position: relative;
+    overflow: hidden;
+    border-left: 4px solid var(--vet-primary);
+}
+
+    .vet-kpi-card.kpi-warning {
+        border-left-color: var(--vet-warning);
+    }
+
+    .vet-kpi-card.kpi-info {
+        border-left-color: var(--vet-primary);
+    }
+
+    .vet-kpi-card.kpi-success {
+        border-left-color: var(--vet-accent);
+    }
+
+    .vet-kpi-card.kpi-teal {
+        border-left-color: var(--vet-teal);
+    }
+
+.icon-box {
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.45rem;
+    flex-shrink: 0;
+}
+
+.vet-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+    color: #0369a1;
+    flex-shrink: 0;
+}
+
+/* ==================== TABLES ==================== */
+.vet-table-wrap {
+    background: var(--vet-surface);
+    border: 1px solid var(--vet-border);
+    border-radius: var(--vet-radius);
+    box-shadow: var(--vet-shadow);
+    overflow: hidden;
+}
+
+.table {
+    margin-bottom: 0;
+    background: var(--vet-surface);
+}
+
+    .table thead th {
+        background-color: #0f172a !important;
+        color: #f8fafc !important;
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 0.95rem 1.1rem;
+        border: none;
+        white-space: nowrap;
+    }
+
+    .table tbody td {
+        padding: 0.95rem 1.1rem;
+        vertical-align: middle;
+        border-color: var(--vet-border);
+        color: var(--vet-text);
+        font-size: 0.93rem;
+    }
+
+    .table tbody tr {
+        transition: background-color 0.15s ease;
+    }
+
+        .table tbody tr:hover {
+            background-color: #f1f5f9 !important;
+        }
+
+/* ==================== FORMS & INPUTS ==================== */
+.vet-form-card {
+    background: var(--vet-surface);
+    border: 1px solid var(--vet-border);
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: var(--vet-shadow);
+}
+
+.form-control, .form-select {
+    border-radius: var(--vet-radius-sm);
+    border: 1px solid #cbd5e1;
+    padding: 0.65rem 0.95rem;
+    font-size: 0.95rem;
+    background-color: #ffffff;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--vet-primary);
+        box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.14);
+    }
+
+.input-group-text {
+    border-radius: var(--vet-radius-sm);
+    border-color: #cbd5e1;
+    background-color: var(--vet-surface-soft);
+    color: var(--vet-muted);
+}
+
+.form-label {
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: #334155;
+    margin-bottom: 0.4rem;
+}
+
+/* ==================== BUTTONS & BADGES ==================== */
+.btn {
+    border-radius: var(--vet-radius-sm);
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 0.55rem 1.15rem;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+}
+
+.btn-sm {
+    padding: 0.36rem 0.78rem;
+    font-size: 0.82rem;
+    border-radius: 8px;
+}
+
+.btn-lg {
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+    border-radius: 12px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--vet-primary) 0%, var(--vet-primary-dark) 100%);
+    border: none;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+}
+
+    .btn-primary:hover {
+        background: linear-gradient(135deg, #0369a1 0%, #075985 100%);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35);
+    }
+
+.btn-success {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    border: none;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+}
+
+    .btn-success:hover {
+        background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        transform: translateY(-1px);
+    }
+
+.badge {
+    padding: 0.45em 0.8em;
+    border-radius: 8px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+/* ==================== APPOINTMENT TIME SLOTS ==================== */
+.vet-slot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: 0.55rem;
+}
+
+.vet-slot-btn {
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: var(--vet-text);
+    border-radius: 10px;
+    padding: 0.55rem 0.5rem;
+    font-weight: 700;
+    font-size: 0.88rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+    .vet-slot-btn:hover {
+        border-color: var(--vet-primary);
+        background: #f0f9ff;
+        color: var(--vet-primary-dark);
+        transform: translateY(-1px);
+    }
+
+    .vet-slot-btn.active {
+        background: linear-gradient(135deg, var(--vet-primary) 0%, var(--vet-primary-dark) 100%);
+        border-color: var(--vet-primary-dark);
+        color: #ffffff;
+        box-shadow: 0 6px 14px rgba(2, 132, 199, 0.3);
+    }
+
+/* ==================== FILTER PILLS & EMPTY STATE ==================== */
+.vet-filter-pill {
+    border: 1px solid var(--vet-border);
+    background: var(--vet-surface);
+    color: var(--vet-text-secondary);
+    border-radius: 999px;
+    padding: 0.4rem 1rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+    .vet-filter-pill:hover {
+        border-color: var(--vet-primary);
+        color: var(--vet-primary);
+    }
+
+    .vet-filter-pill.active {
+        background: var(--vet-dark);
+        border-color: var(--vet-dark);
+        color: #ffffff;
+    }
+
+.vet-empty-state {
+    background: var(--vet-surface);
+    border: 1.5px dashed #cbd5e1;
+    border-radius: 20px;
+    padding: 3.25rem 1.5rem;
+    text-align: center;
+}
+
+/* ==================== AUTH PAGES ==================== */
+.vet-auth-card {
+    background: var(--vet-surface);
+    border: 1px solid var(--vet-border);
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: var(--vet-shadow-lg);
+}
+
+.vet-auth-side {
+    background: linear-gradient(145deg, #0b1324 0%, #162447 55%, #0284c7 100%);
+    color: #ffffff;
+    padding: 2.75rem 2.25rem;
+}
+
+/* ==================== FOOTER ==================== */
+.vet-footer {
+    background: var(--vet-surface);
+    border-top: 1px solid var(--vet-border);
+    color: var(--vet-muted);
+    font-size: 0.88rem;
+}
+
+@media (max-width: 768px) {
+    .vet-hero {
+        padding: 2.25rem 1.5rem;
+    }
+
+    .vet-form-card {
+        padding: 1.35rem;
+    }
 }

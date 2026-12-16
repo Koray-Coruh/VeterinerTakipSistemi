@@ -1,33 +1,143 @@
 ﻿@model VeterinerTakipSistemi.Models.Randevu
 @{
     ViewData["Title"] = "Yeni Randevu Al";
+    var yarin = DateTime.Today.AddDays(1).ToString("yyyy-MM-dd");
 }
 
-<h2>Yeni Randevu Al</h2>
-<hr />
-<form asp-action="Create" method="post" class="col-md-6">
-    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-    <div class="mb-3">
-        <label asp-for="EvcilHayvanId" class="form-label">Evcil Hayvan</label>
-        <select asp-for="EvcilHayvanId" asp-items="ViewBag.EvcilHayvanId" class="form-select"></select>
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="vet-form-card">
+            <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+                <div class="icon-box bg-success bg-opacity-10 text-success">
+                    <i class="bi bi-calendar-plus"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold mb-0">Akıllı Randevu Oluştur</h3>
+                    <p class="text-muted small mb-0">Hekim ve hizmet seçtiğinizde müsait saat aralıkları otomatik getirilir.</p>
+                </div>
+            </div>
+
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label asp-for="EvcilHayvanId" class="form-label">1. Evcil Hayvan</label>
+                        <select asp-for="EvcilHayvanId" asp-items="ViewBag.EvcilHayvanId" class="form-select"></select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="VeterinerId" class="form-label">2. Veteriner Hekim</label>
+                        <select asp-for="VeterinerId" asp-items="ViewBag.VeterinerId" id="ddlVeteriner" class="form-select"></select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="HizmetId" class="form-label">3. Hizmet Türü</label>
+                        <select asp-for="HizmetId" asp-items="ViewBag.HizmetId" id="ddlHizmet" class="form-select"></select>
+                    </div>
+
+                    <div class="col-md-5">
+                        <label for="slotTarih" class="form-label">4. Randevu Günü Seçin</label>
+                        <input type="date" id="slotTarih" class="form-control" value="@yarin" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    </div>
+
+                    <div class="col-md-7">
+                        <label asp-for="RandevuTarihi" class="form-label">5. Seçilen Tarih ve Saat</label>
+                        <input asp-for="RandevuTarihi" type="datetime-local" id="txtRandevuTarihi" class="form-control" />
+                        <span asp-validation-for="RandevuTarihi" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="p-3 rounded-4 border bg-light bg-opacity-75">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="fw-bold small text-dark">
+                                    <i class="bi bi-clock-history text-primary me-1"></i>Hekimin Müsait Saatleri (Canlı API)
+                                </span>
+                                <span id="slotDurumBilgi" class="badge bg-info bg-opacity-10 text-primary">Yükleniyor...</span>
+                            </div>
+                            <div id="slotContainer" class="vet-slot-grid mt-2"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                    <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-lg"></i>Randevuyu Onayla ve Gönder
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
-    <div class="mb-3">
-        <label asp-for="VeterinerId" class="form-label">Veteriner Hekim</label>
-        <select asp-for="VeterinerId" asp-items="ViewBag.VeterinerId" class="form-select"></select>
-    </div>
-    <div class="mb-3">
-        <label asp-for="HizmetId" class="form-label">Hizmet</label>
-        <select asp-for="HizmetId" asp-items="ViewBag.HizmetId" class="form-select"></select>
-    </div>
-    <div class="mb-3">
-        <label asp-for="RandevuTarihi" class="form-label">Randevu Tarih ve Saati</label>
-        <input asp-for="RandevuTarihi" type="datetime-local" class="form-control" />
-        <span asp-validation-for="RandevuTarihi" class="text-danger"></span>
-    </div>
-    <button type="submit" class="btn btn-success">Randevu Oluştur</button>
-    <a asp-action="Index" class="btn btn-secondary">İptal</a>
-</form>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            const ddlVet = document.getElementById("ddlVeteriner");
+            const ddlHizmet = document.getElementById("ddlHizmet");
+            const inputGun = document.getElementById("slotTarih");
+            const inputTarihSaat = document.getElementById("txtRandevuTarihi");
+            const slotContainer = document.getElementById("slotContainer");
+            const slotDurumBilgi = document.getElementById("slotDurumBilgi");
+
+            async function uygunSaatleriYukle() {
+                const vetId = ddlVet?.value;
+                const hizmetId = ddlHizmet?.value;
+                const gun = inputGun?.value;
+
+                if (!vetId || !hizmetId || !gun) return;
+
+                slotDurumBilgi.className = "badge bg-secondary";
+                slotDurumBilgi.textContent = "Saatler sorgulanıyor...";
+                slotContainer.innerHTML = "";
+
+                try {
+                    const url = `/api/klinik/uygun-saatler?veterinerId=${encodeURIComponent(vetId)}&hizmetId=${encodeURIComponent(hizmetId)}&tarih=${encodeURIComponent(gun)}`;
+                    const res = await fetch(url);
+
+                    if (!res.ok) {
+                        slotDurumBilgi.className = "badge bg-warning text-dark";
+                        slotDurumBilgi.textContent = "Uygun saat bulunamadı";
+                        slotContainer.innerHTML = '<div class="text-muted small py-1">Seçilen gün için boş randevu aralığı yok. Farklı bir gün veya hekim deneyin.</div>';
+                        return;
+                    }
+
+                    const data = await res.json();
+                    const saatler = data.uygunSaatler || [];
+                    slotDurumBilgi.className = "badge bg-success";
+                    slotDurumBilgi.textContent = `${saatler.length} müsait saat`;
+
+                    saatler.forEach((saat, idx) => {
+                        const btn = document.createElement("button");
+                        btn.type = "button";
+                        btn.className = "vet-slot-btn" + (idx === 0 ? " active" : "");
+                        btn.textContent = saat;
+
+                        if (idx === 0) {
+                            inputTarihSaat.value = `${gun}T${saat}`;
+                        }
+
+                        btn.addEventListener("click", function () {
+                            document.querySelectorAll(".vet-slot-btn").forEach(b => b.classList.remove("active"));
+                            btn.classList.add("active");
+                            inputTarihSaat.value = `${gun}T${saat}`;
+                        });
+
+                        slotContainer.appendChild(btn);
+                    });
+                } catch (err) {
+                    slotDurumBilgi.className = "badge bg-danger";
+                    slotDurumBilgi.textContent = "Bağlantı hatası";
+                }
+            }
+
+            ddlVet?.addEventListener("change", uygunSaatleriYukle);
+            ddlHizmet?.addEventListener("change", uygunSaatleriYukle);
+            inputGun?.addEventListener("change", uygunSaatleriYukle);
+
+            uygunSaatleriYukle();
+        })();
+    </script>
 }

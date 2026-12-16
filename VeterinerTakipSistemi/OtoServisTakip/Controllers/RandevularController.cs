@@ -78,13 +78,18 @@ namespace VeterinerTakipSistemi.Controllers
         [HttpPost]
         [Authorize(Roles = "Admin,Veteriner")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DurumGuncelle(int id, string durum)
+        public async Task<IActionResult> DurumGuncelle(int id, string durum, string? returnUrl = null)
         {
             var randevu = await _context.Randevular.FindAsync(id);
             if (randevu == null) return NotFound();
 
             randevu.Durum = durum;
             await _context.SaveChangesAsync();
+            TempData["Basari"] = $"Randevu '{durum}' olarak güncellendi.";
+
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+                return Redirect(returnUrl);
+
             return RedirectToAction(nameof(Index));
         }
 
@@ -112,6 +117,7 @@ namespace VeterinerTakipSistemi.Controllers
             randevu.MuayeneNotu = muayeneNotu;
             randevu.Durum = "Tamamlandı";
             await _context.SaveChangesAsync();
+            TempData["Basari"] = "Muayene notu kaydedildi ve randevu tamamlandı.";
             return RedirectToAction(nameof(Index));
         }
 

@@ -53,15 +53,38 @@ namespace VeterinerTakipSistemi.Controllers
             if (hayvan == null || (!IsStaff && hayvan.SahipId != CurrentUserId))
                 return Forbid();
 
+            ModelState.Remove("Durum");
             if (ModelState.IsValid)
             {
+                asiKaydi.Durum = IsStaff ? "Onaylandı" : "Bekliyor";
                 _context.Add(asiKaydi);
                 await _context.SaveChangesAsync();
+                TempData["Basari"] = IsStaff
+                    ? "Aşı kaydı onaylı olarak eklendi."
+                    : "Aşı kaydı oluşturuldu, veteriner/admin onayı bekliyor.";
                 return RedirectToAction(nameof(Index));
             }
 
             await HayvanListesiniYukleAsync(asiKaydi.EvcilHayvanId);
             return View(asiKaydi);
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Admin,Veteriner")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DurumGuncelle(int id, string durum, string? returnUrl = null)
+        {
+            var kayit = await _context.AsiKayitlari.FindAsync(id);
+            if (kayit == null) return NotFound();
+
+            kayit.Durum = durum;
+            await _context.SaveChangesAsync();
+            TempData["Basari"] = $"Aşı kaydı '{durum}' olarak güncellendi.";
+
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+                return Redirect(returnUrl);
+
+            return RedirectToAction(nameof(Index));
         }
 
         public async Task<IActionResult> Edit(int? id)
@@ -89,12 +112,17 @@ namespace VeterinerTakipSistemi.Controllers
             if (!IsStaff && mevcut.EvcilHayvan?.SahipId != CurrentUserId)
                 return Forbid();
 
+            ModelState.Remove("Durum");
             if (ModelState.IsValid)
             {
                 mevcut.EvcilHayvanId = model.EvcilHayvanId;
                 mevcut.AsiAdi = model.AsiAdi;
                 mevcut.YapildigiTarih = model.YapildigiTarih;
                 mevcut.SonrakiDozTarihi = model.SonrakiDozTarihi;
+                mevcut.Notlar = model.Notlar;
+                if (!IsStaff)
+                    mevcut.Durum = "Bekliyor";
+
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }

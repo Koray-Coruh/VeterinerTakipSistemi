@@ -1,8 +1,20 @@
 ﻿@{
     ViewData["Title"] = "Erişim Engellendi";
 }
-<div class="alert alert-danger mt-4">
-    <h4>Erişim Engellendi</h4>
-    <p>Bu sayfayı görüntülemek veya bu işlemi yapmak için yetkiniz bulunmamaktadır.</p>
-    <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">Ana Sayfaya Dön</a>
+
+<div class="row justify-content-center my-5">
+    <div class="col-md-6">
+        <div class="vet-empty-state border-danger border-opacity-50">
+            <div class="icon-box bg-danger bg-opacity-10 text-danger mx-auto mb-3" style="width: 64px; height: 64px; font-size: 1.8rem;">
+                <i class="bi bi-shield-x"></i>
+            </div>
+            <h3 class="fw-bold text-dark mb-2">Bu İşlem İçin Yetkiniz Yok</h3>
+            <p class="text-muted mb-4">
+                Görüntülemeye çalıştığınız sayfa yalnızca yetkili klinik personeline veya ilgili kayıt sahibine açıktır.
+            </p>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary">
+                <i class="bi bi-house-door"></i>Ana Sayfaya Dön
+            </a>
+        </div>
+    </div>
 </div>

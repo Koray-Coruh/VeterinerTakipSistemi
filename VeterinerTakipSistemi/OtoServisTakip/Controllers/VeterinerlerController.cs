@@ -16,7 +16,8 @@ namespace VeterinerTakipSistemi.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> Index() => View(await _context.Veterinerler.ToListAsync());
+        public async Task<IActionResult> Index() =>
+            View(await _context.Veterinerler.OrderBy(v => v.AdSoyad).ToListAsync());
 
         public IActionResult Create() => View();
 
@@ -28,6 +29,7 @@ namespace VeterinerTakipSistemi.Controllers
             {
                 _context.Add(veteriner);
                 await _context.SaveChangesAsync();
+                TempData["Basari"] = $"{veteriner.AdSoyad} kadroya eklendi.";
                 return RedirectToAction(nameof(Index));
             }
             return View(veteriner);
@@ -50,6 +52,7 @@ namespace VeterinerTakipSistemi.Controllers
             {
                 _context.Update(veteriner);
                 await _context.SaveChangesAsync();
+                TempData["Basari"] = $"{veteriner.AdSoyad} bilgileri güncellendi.";
                 return RedirectToAction(nameof(Index));
             }
             return View(veteriner);
@@ -64,6 +67,7 @@ namespace VeterinerTakipSistemi.Controllers
             {
                 _context.Veterinerler.Remove(veteriner);
                 await _context.SaveChangesAsync();
+                TempData["Basari"] = $"{veteriner.AdSoyad} kaydı silindi.";
             }
             return RedirectToAction(nameof(Index));
         }

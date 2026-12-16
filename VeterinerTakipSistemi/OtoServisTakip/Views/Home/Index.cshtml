@@ -1,51 +1,195 @@
-﻿@{
+﻿@inject VeterinerTakipSistemi.Data.ApplicationDbContext Db
+@{
     ViewData["Title"] = "Ana Sayfa";
+
+    var hizmetler = new List<VeterinerTakipSistemi.Models.Hizmet>();
+    var veterinerler = new List<VeterinerTakipSistemi.Models.Veteriner>();
+    int toplamHayvan = 0;
+    int toplamRandevu = 0;
+
+    try
+    {
+        hizmetler = Db.Hizmetler.OrderBy(h => h.Ucret).ToList();
+        veterinerler = Db.Veterinerler.OrderBy(v => v.AdSoyad).ToList();
+        toplamHayvan = Db.EvcilHayvanlar.Count();
+        toplamRandevu = Db.Randevular.Count();
+    }
+    catch
+    {
+        // Migration henuz uygulanmadiysa sayfa hatasiz acilsin
+    }
 }
 
-<div class="p-5 mb-4 bg-light rounded-3 border shadow-sm text-center">
-    <h1 class="display-5 fw-bold text-primary">Veteriner Kliniği Takip Sistemi</h1>
-    <p class="fs-5 text-muted mt-3">
-        Evcil hayvanlarınızın muayene geçmişini, aşı takvimini ve veteriner randevularını tek yerden kolayca yönetin.
-    </p>
-    @if (User.Identity == null || !User.Identity.IsAuthenticated)
-    {
-        <div class="mt-4">
-            <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg me-2">Hemen Kayıt Ol</a>
-            <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary btn-lg">Giriş Yap</a>
+<div class="vet-hero mb-5">
+    <div class="row align-items-center g-4 position-relative" style="z-index: 2;">
+        <div class="col-lg-7">
+            <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25 mb-3 px-3 py-2">
+                <i class="bi bi-stars me-1"></i>ASP.NET Core MVC & MCP Akıllı Klinik Sistemi
+            </span>
+            <h1 class="display-5 fw-bold mb-3" style="letter-spacing: -0.02em;">
+                Evcil Dostlarınız İçin Dijital Sağlık ve Randevu Merkezi
+            </h1>
+            <p class="lead text-light text-opacity-75 mb-4">
+                Evcil hayvan profillerini, koruyucu aşı takvimini, muayene geçmişini ve uzman hekim randevularını
+                tek merkezden çakışmasız yönetin.
+            </p>
+            @if (User.Identity == null || !User.Identity.IsAuthenticated)
+            {
+                <div class="d-flex flex-wrap gap-2">
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg px-4">
+                        <i class="bi bi-person-plus"></i>Hemen Üye Ol
+                    </a>
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-box-arrow-in-right"></i>Giriş Yap
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="d-flex flex-wrap gap-2">
+                    <a asp-controller="Randevular" asp-action="Create" class="btn btn-success btn-lg px-4">
+                        <i class="bi bi-calendar-plus"></i>Yeni Randevu Al
+                    </a>
+                    <a asp-controller="EvcilHayvanlar" asp-action="Index" class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-heart-pulse"></i>Evcil Hayvanlarım
+                    </a>
+                    <a asp-controller="AsiKayitlari" asp-action="Index" class="btn btn-outline-info btn-lg px-4">
+                        <i class="bi bi-shield-check"></i>Aşı Takvimi
+                    </a>
+                </div>
+            }
         </div>
-    }
-    else
-    {
-        <div class="mt-4">
-            <a asp-controller="Randevular" asp-action="Create" class="btn btn-success btn-lg me-2">+ Yeni Randevu Al</a>
-            <a asp-controller="EvcilHayvanlar" asp-action="Index" class="btn btn-outline-primary btn-lg">Evcil Hayvanlarım</a>
+        <div class="col-lg-5">
+            <div class="vet-hero-glass">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="fw-bold text-white"><i class="bi bi-activity text-info me-2"></i>Klinik Canlı Özeti</span>
+                    <span class="badge bg-success bg-opacity-75">7/24 Online</span>
+                </div>
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.07);">
+                            <div class="small text-light text-opacity-75">Uzman Hekim</div>
+                            <div class="fs-3 fw-bold text-white">@veterinerler.Count</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.07);">
+                            <div class="small text-light text-opacity-75">Klinik Hizmeti</div>
+                            <div class="fs-3 fw-bold text-info">@hizmetler.Count</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.07);">
+                            <div class="small text-light text-opacity-75">Kayıtlı Hasta</div>
+                            <div class="fs-3 fw-bold text-warning">@toplamHayvan</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.07);">
+                            <div class="small text-light text-opacity-75">Toplam Randevu</div>
+                            <div class="fs-3 fw-bold text-success">@toplamRandevu</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-    }
+    </div>
 </div>
 
-<div class="row g-4">
+<div class="row g-4 mb-5">
     <div class="col-md-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title text-primary">Evcil Hayvan Kaydı</h5>
-                <p class="card-text">Dostlarınızın tür, ırk, doğum tarihi ve kilo bilgilerini güvenle saklayın.</p>
+        <div class="card vet-card h-100 p-4">
+            <div class="icon-box bg-primary bg-opacity-10 text-primary mb-3">
+                <i class="bi bi-clipboard2-pulse"></i>
             </div>
+            <h5 class="fw-bold mb-2">Dijital Hasta Kartları</h5>
+            <p class="text-muted mb-0">
+                Her evcil hayvanın tür, ırk, yaş ve kilo bilgilerini kayıt altında tutun; hekim muayene notlarına tek tıkla erişin.
+            </p>
         </div>
     </div>
     <div class="col-md-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title text-success">Aşı Takvimi</h5>
-                <p class="card-text">Yapılan aşıları ve bir sonraki doz tarihlerini düzenli olarak takip edin.</p>
+        <div class="card vet-card h-100 p-4">
+            <div class="icon-box bg-success bg-opacity-10 text-success mb-3">
+                <i class="bi bi-shield-check"></i>
             </div>
+            <h5 class="fw-bold mb-2">Onaylı Aşı Takvimi</h5>
+            <p class="text-muted mb-0">
+                Yapılan aşıları ve bir sonraki doz tarihlerini takip edin. Dış klinik aşılarını ekleyip hekim onayına sunun.
+            </p>
         </div>
     </div>
     <div class="col-md-4">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title text-info">Akıllı Randevu & MCP</h5>
-                <p class="card-text">Hekim çalışma saatlerine göre çakışmasız randevu alın, yapay zekâ asistanı ile sorgulayın.</p>
+        <div class="card vet-card h-100 p-4">
+            <div class="icon-box bg-info bg-opacity-10 text-info mb-3">
+                <i class="bi bi-cpu"></i>
             </div>
+            <h5 class="fw-bold mb-2">Çakışmasız Randevu & MCP</h5>
+            <p class="text-muted mb-0">
+                Hizmet süresine göre otomatik boş saat hesaplaması yapın; yapay zekâ asistanı üzerinden aşı ve randevu sorgulayın.
+            </p>
         </div>
     </div>
 </div>
+
+@if (veterinerler.Any() || hizmetler.Any())
+{
+    <div class="row g-4">
+        @if (veterinerler.Any())
+        {
+            <div class="col-lg-6">
+                <div class="card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-person-badge text-primary me-2"></i>Veteriner Hekim Kadromuz</h5>
+                        <span class="badge bg-primary bg-opacity-10 text-primary">@veterinerler.Count Hekim</span>
+                    </div>
+                    <div class="d-flex flex-column gap-3">
+                        @foreach (var vet in veterinerler)
+                        {
+                            var basHarf = string.Join("", vet.AdSoyad.Replace("Dr.", "").Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(s => s[0]));
+                            <div class="d-flex align-items-center justify-content-between p-3 rounded-3 border bg-light bg-opacity-50">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="vet-avatar">@basHarf</div>
+                                    <div>
+                                        <div class="fw-bold text-dark">@vet.AdSoyad</div>
+                                        <div class="small text-muted">@(string.IsNullOrWhiteSpace(vet.UzmanlikAlani) ? "Genel Veteriner Hekim" : vet.UzmanlikAlani)</div>
+                                    </div>
+                                </div>
+                                <span class="badge bg-white text-dark border">
+                                    <i class="bi bi-clock text-primary me-1"></i>@vet.BaslangicSaati.ToString(@"hh\:mm") - @vet.BitisSaati.ToString(@"hh\:mm")
+                                </span>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+
+        @if (hizmetler.Any())
+        {
+            <div class="col-lg-6">
+                <div class="card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-briefcase-medical text-success me-2"></i>Klinik Hizmetleri & Ücretler</h5>
+                        <span class="badge bg-success bg-opacity-10 text-success">@hizmetler.Count Hizmet</span>
+                    </div>
+                    <div class="d-flex flex-column gap-3">
+                        @foreach (var h in hizmetler)
+                        {
+                            <div class="d-flex align-items-center justify-content-between p-3 rounded-3 border bg-light bg-opacity-50">
+                                <div>
+                                    <div class="fw-bold text-dark">@h.Ad</div>
+                                    <div class="small text-muted">@(string.IsNullOrWhiteSpace(h.Aciklama) ? "Standart klinik uygulaması" : h.Aciklama)</div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="fw-bold text-success fs-6">@h.Ucret.ToString("N2") ₺</div>
+                                    <div class="small text-muted"><i class="bi bi-hourglass-split me-1"></i>@h.SureDakika dk</div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

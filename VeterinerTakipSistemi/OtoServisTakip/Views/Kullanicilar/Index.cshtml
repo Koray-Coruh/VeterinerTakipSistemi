@@ -1,0 +1,88 @@
+﻿@model IEnumerable<VeterinerTakipSistemi.Models.KullaniciRolViewModel>
+@{
+    ViewData["Title"] = "Kullanıcı ve Rol Yönetimi";
+    var roller = ViewBag.Roller as string[] ?? new[] { "Admin", "Veteriner", "Uye" };
+}
+
+<div class="vet-page-header">
+    <div>
+        <h2 class="vet-page-title"><i class="bi bi-people text-primary me-2"></i>Kullanıcı ve Rol Yönetimi</h2>
+        <p class="vet-page-subtitle">Sistemdeki hesapların yetki seviyelerini (Admin, Veteriner, Üye) yönetin.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <input type="text" class="form-control form-control-sm" style="width: 220px;" placeholder="E-posta ara..." data-vet-search=".vet-user-row" />
+        <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i>Yönetim Paneli
+        </a>
+    </div>
+</div>
+
+<div class="vet-table-wrap">
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Kullanıcı E-Posta</th>
+                    <th>Mevcut Rol</th>
+                    <th>Rol Ata / Değiştir</th>
+                    <th class="text-end">İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr class="vet-user-row">
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="vet-avatar" style="width: 36px; height: 36px; font-size: 0.85rem;">
+                                    @item.Email.Substring(0, 1).ToUpper()
+                                </div>
+                                <div>
+                                    <span class="fw-semibold">@item.Email</span>
+                                    @if (item.KendiHesabim)
+                                    {
+                                        <span class="badge bg-dark ms-1">Mevcut Oturum</span>
+                                    }
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge @(item.MevcutRol == "Admin" ? "bg-danger" : item.MevcutRol == "Veteriner" ? "bg-info text-dark" : "bg-primary")">
+                                @item.MevcutRol
+                            </span>
+                        </td>
+                        <td>
+                            <form asp-action="RolGuncelle" method="post" class="d-flex gap-2 align-items-center">
+                                <input type="hidden" name="userId" value="@item.UserId" />
+                                <select name="yeniRol" class="form-select form-select-sm" style="max-width: 170px;" disabled="@item.KendiHesabim">
+                                    @foreach (var rol in roller)
+                                    {
+                                        <option value="@rol" selected="@(rol == item.MevcutRol)">@rol</option>
+                                    }
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-primary" disabled="@item.KendiHesabim">
+                                    <i class="bi bi-check2"></i>Güncelle
+                                </button>
+                            </form>
+                        </td>
+                        <td class="text-end">
+                            @if (!item.KendiHesabim)
+                            {
+                                <form asp-action="Sil" method="post" class="d-inline" onsubmit="return confirm('Bu kullanıcıyı silmek istediğinize emin misiniz?');">
+                                    <input type="hidden" name="userId" value="@item.UserId" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i>Sil
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">Korumalı</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

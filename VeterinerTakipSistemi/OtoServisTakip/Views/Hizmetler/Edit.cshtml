@@ -3,27 +3,65 @@
     ViewData["Title"] = "Hizmet Düzenle";
 }
 
-<h2>Hizmet Düzenle</h2>
-<hr />
-<form asp-action="Edit" method="post" class="col-md-6">
-    <input type="hidden" asp-for="Id" />
-    <div class="mb-3">
-        <label asp-for="Ad" class="form-label">Hizmet Adı</label>
-        <input asp-for="Ad" class="form-control" />
-        <span asp-validation-for="Ad" class="text-danger"></span>
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="vet-form-card">
+            <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+                <div class="icon-box bg-warning bg-opacity-10 text-warning">
+                    <i class="bi bi-pencil-square"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold mb-0">Hizmet Bilgilerini Düzenle</h3>
+                    <p class="text-muted small mb-0">Hizmet süresi veya ücret tarifesini güncelleyin.</p>
+                </div>
+            </div>
+
+            <form asp-action="Edit" method="post">
+                <input type="hidden" asp-for="Id" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label asp-for="Ad" class="form-label">Hizmet Adı</label>
+                        <input asp-for="Ad" class="form-control" />
+                        <span asp-validation-for="Ad" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Aciklama" class="form-label">Açıklama</label>
+                        <textarea asp-for="Aciklama" class="form-control" rows="3"></textarea>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="SureDakika" class="form-label">İşlem Süresi (Dakika)</label>
+                        <div class="input-group">
+                            <input asp-for="SureDakika" type="number" class="form-control" />
+                            <span class="input-group-text">dk</span>
+                        </div>
+                        <span asp-validation-for="SureDakika" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Ucret" class="form-label">Hizmet Ücreti (₺)</label>
+                        <div class="input-group">
+                            <input asp-for="Ucret" type="number" step="0.01" class="form-control" />
+                            <span class="input-group-text">₺</span>
+                        </div>
+                        <span asp-validation-for="Ucret" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                    <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check2"></i>Güncelle
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
-    <div class="mb-3">
-        <label asp-for="Aciklama" class="form-label">Açıklama</label>
-        <textarea asp-for="Aciklama" class="form-control" rows="3"></textarea>
-    </div>
-    <div class="mb-3">
-        <label asp-for="SureDakika" class="form-label">Süre (Dakika)</label>
-        <input asp-for="SureDakika" type="number" class="form-control" />
-    </div>
-    <div class="mb-3">
-        <label asp-for="Ucret" class="form-label">Ücret (₺)</label>
-        <input asp-for="Ucret" type="number" step="0.01" class="form-control" />
-    </div>
-    <button type="submit" class="btn btn-primary">Güncelle</button>
-    <a asp-action="Index" class="btn btn-secondary">İptal</a>
-</form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

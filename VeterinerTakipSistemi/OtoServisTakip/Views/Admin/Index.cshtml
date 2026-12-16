@@ -1,0 +1,261 @@
+﻿@model VeterinerTakipSistemi.Models.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Yönetim Paneli";
+}
+
+<div class="vet-page-header">
+    <div>
+        <h2 class="vet-page-title"><i class="bi bi-speedometer2 text-primary me-2"></i>Klinik Yönetim Paneli</h2>
+        <p class="vet-page-subtitle">Bekleyen randevu/aşı onaylarını yönetin ve klinik ciro dağılımını izleyin.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-controller="Kullanicilar" asp-action="Index" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-people"></i>Kullanıcılar (@Model.ToplamKullanici)
+            </a>
+            <a asp-controller="Hizmetler" asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-briefcase-medical"></i>Hizmetler (@Model.ToplamHizmet)
+            </a>
+            <a asp-controller="Veterinerler" asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-person-badge"></i>Veterinerler (@Model.ToplamVeteriner)
+            </a>
+        }
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card vet-card vet-kpi-card kpi-warning p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small fw-semibold">Bekleyen Randevu</div>
+                    <div class="fs-2 fw-bold text-warning">@Model.BekleyenRandevuSayisi</div>
+                    <div class="small text-muted">Onay bekliyor</div>
+                </div>
+                <div class="icon-box bg-warning bg-opacity-10 text-warning">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card vet-card vet-kpi-card kpi-info p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small fw-semibold">Onay Bekleyen Aşı</div>
+                    <div class="fs-2 fw-bold text-primary">@Model.BekleyenAsiSayisi</div>
+                    <div class="small text-muted">Kontrol bekliyor</div>
+                </div>
+                <div class="icon-box bg-primary bg-opacity-10 text-primary">
+                    <i class="bi bi-shield-exclamation"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card vet-card vet-kpi-card kpi-teal p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small fw-semibold">Kayıtlı Hasta / Üye</div>
+                    <div class="fs-2 fw-bold text-dark">@Model.ToplamEvcilHayvan <span class="fs-6 text-muted fw-normal">/ @Model.ToplamKullanici</span></div>
+                    <div class="small text-muted">Aktif portföy</div>
+                </div>
+                <div class="icon-box bg-info bg-opacity-10 text-info">
+                    <i class="bi bi-heart-pulse"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card vet-card vet-kpi-card kpi-success p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="text-muted small fw-semibold">Toplam Klinik Cirosu</div>
+                    <div class="fs-2 fw-bold text-success">@Model.ToplamCiro.ToString("N0") ₺</div>
+                    <div class="small text-muted">@Model.ToplamRandevu geçerli randevu</div>
+                </div>
+                <div class="icon-box bg-success bg-opacity-10 text-success">
+                    <i class="bi bi-cash-stack"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-calendar-check text-warning me-2"></i>Onay Bekleyen Randevular</h5>
+                <a asp-controller="Randevular" asp-action="Index" class="btn btn-sm btn-outline-primary">Tüm Randevular</a>
+            </div>
+            @if (!Model.BekleyenRandevular.Any())
+            {
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-check2-circle fs-2 text-success d-block mb-1"></i>
+                    Şu anda onay bekleyen randevu bulunmuyor.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Tarih / Saat</th>
+                                <th>Hasta</th>
+                                <th>Hekim</th>
+                                <th>Hizmet</th>
+                                <th>Ücret</th>
+                                <th>Karar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.BekleyenRandevular)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@item.RandevuTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                                    <td>@item.EvcilHayvan?.Ad</td>
+                                    <td>@item.Veteriner?.AdSoyad</td>
+                                    <td><span class="badge bg-light text-dark border">@item.Hizmet?.Ad</span></td>
+                                    <td class="fw-bold text-success">@item.Ucret.ToString("N2") ₺</td>
+                                    <td class="text-nowrap">
+                                        <form asp-controller="Randevular" asp-action="DurumGuncelle" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <input type="hidden" name="durum" value="Onaylandı" />
+                                            <input type="hidden" name="returnUrl" value="@Url.Action("Index", "Admin")" />
+                                            <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-check-lg"></i>Onayla</button>
+                                        </form>
+                                        <form asp-controller="Randevular" asp-action="DurumGuncelle" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <input type="hidden" name="durum" value="Reddedildi" />
+                                            <input type="hidden" name="returnUrl" value="@Url.Action("Index", "Admin")" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-x-lg"></i>Reddet</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-bar-chart-line text-success me-2"></i>Hizmet Ciro Dağılımı</h5>
+                <a href="/api/klinik/ciro-raporu" target="_blank" class="badge bg-light text-primary border text-decoration-none">JSON API</a>
+            </div>
+            @if (!Model.HizmetCiroDagilimi.Any())
+            {
+                <p class="text-muted small mb-0">Henüz ciro verisi oluşmadı.</p>
+            }
+            else
+            {
+                var maxCiro = Model.HizmetCiroDagilimi.Max(x => x.ToplamCiro);
+                <div class="d-flex flex-column gap-3">
+                    @foreach (var item in Model.HizmetCiroDagilimi)
+                    {
+                        var yuzde = maxCiro > 0 ? (int)Math.Round((item.ToplamCiro / maxCiro) * 100) : 0;
+                        <div>
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span class="fw-semibold text-dark">@item.HizmetAdi <span class="text-muted">(@item.RandevuSayisi)</span></span>
+                                <span class="fw-bold text-success">@item.ToplamCiro.ToString("N0") ₺</span>
+                            </div>
+                            <div class="progress" style="height: 8px; border-radius: 999px;">
+                                <div class="progress-bar bg-success" role="progressbar" style="width: @yuzde%"></div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-shield-plus text-info me-2"></i>Onay Bekleyen Aşı Kayıtları</h5>
+                <a asp-controller="AsiKayitlari" asp-action="Index" class="btn btn-sm btn-outline-primary">Tüm Aşılar</a>
+            </div>
+            @if (!Model.BekleyenAsilar.Any())
+            {
+                <p class="text-muted mb-0">Onay bekleyen aşı kaydı bulunmuyor.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Hasta</th>
+                                <th>Aşı Adı</th>
+                                <th>Tarih</th>
+                                <th>Not</th>
+                                <th>Karar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.BekleyenAsilar)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@item.EvcilHayvan?.Ad</td>
+                                    <td>@item.AsiAdi</td>
+                                    <td>@item.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                                    <td class="small text-muted">@(string.IsNullOrEmpty(item.Notlar) ? "-" : item.Notlar)</td>
+                                    <td class="text-nowrap">
+                                        <form asp-controller="AsiKayitlari" asp-action="DurumGuncelle" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <input type="hidden" name="durum" value="Onaylandı" />
+                                            <input type="hidden" name="returnUrl" value="@Url.Action("Index", "Admin")" />
+                                            <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                                        </form>
+                                        <form asp-controller="AsiKayitlari" asp-action="DurumGuncelle" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <input type="hidden" name="durum" value="Reddedildi" />
+                                            <input type="hidden" name="returnUrl" value="@Url.Action("Index", "Admin")" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card p-4 h-100">
+            <h5 class="fw-bold mb-3"><i class="bi bi-bell text-primary me-2"></i>Yaklaşan Aşılar (30 Gün)</h5>
+            @if (!Model.YaklasanAsilar.Any())
+            {
+                <p class="text-muted mb-0">Önümüzdeki 30 gün içinde planlı aşı dozu yok.</p>
+            }
+            else
+            {
+                <div class="d-flex flex-column gap-2">
+                    @foreach (var item in Model.YaklasanAsilar)
+                    {
+                        var kalanGun = (item.SonrakiDozTarihi!.Value.Date - DateTime.Today).Days;
+                        <div class="d-flex justify-content-between align-items-center p-3 rounded-3 border bg-light bg-opacity-50">
+                            <div>
+                                <div class="fw-bold text-dark">@item.EvcilHayvan?.Ad — @item.AsiAdi</div>
+                                <div class="small text-muted">Hedef Tarih: @item.SonrakiDozTarihi?.ToString("dd.MM.yyyy")</div>
+                            </div>
+                            <span class="badge @(kalanGun <= 7 ? "bg-warning text-dark" : "bg-info text-dark")">
+                                @(kalanGun == 0 ? "Bugün" : $"{kalanGun} gün kaldı")
+                            </span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

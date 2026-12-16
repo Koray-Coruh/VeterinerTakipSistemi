@@ -3,33 +3,84 @@
     ViewData["Title"] = "Kayıt Ol";
 }
 
-<div class="row justify-content-center mt-4">
-    <div class="col-md-5">
-        <h2 class="mb-3">Kayıt Ol</h2>
-        <form asp-action="Register" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
-            <div class="mb-3">
-                <label asp-for="AdSoyad" class="form-label">Ad Soyad</label>
-                <input asp-for="AdSoyad" class="form-control" />
-                <span asp-validation-for="AdSoyad" class="text-danger"></span>
+<div class="row justify-content-center my-4">
+    <div class="col-lg-9 col-xl-8">
+        <div class="vet-auth-card">
+            <div class="row g-0">
+                <div class="col-md-5 vet-auth-side d-flex flex-column justify-content-between">
+                    <div>
+                        <span class="badge bg-success bg-opacity-25 text-white border border-success border-opacity-50 mb-3">
+                            Yeni Üyelik
+                        </span>
+                        <h3 class="fw-bold mb-3">Ailemize Katılın</h3>
+                        <p class="text-light text-opacity-75 small mb-4">
+                            Ücretsiz hesap oluşturarak evcil dostlarınızı kaydedin, saniyeler içinde uygun hekimden randevu alın.
+                        </p>
+                    </div>
+                    <ul class="list-unstyled small text-light text-opacity-75 d-flex flex-column gap-2 mb-0">
+                        <li><i class="bi bi-check-circle-fill text-info me-2"></i>Birden fazla evcil hayvan kaydı</li>
+                        <li><i class="bi bi-check-circle-fill text-info me-2"></i>Otomatik aşı hatırlatma takvimi</li>
+                        <li><i class="bi bi-check-circle-fill text-info me-2"></i>Çakışmasız online randevu</li>
+                    </ul>
+                </div>
+                <div class="col-md-7 p-4 p-lg-5">
+                    <h3 class="fw-bold mb-1">Hesap Oluştur</h3>
+                    <p class="text-muted small mb-4">Bilgilerinizi eksiksiz doldurarak kaydınızı tamamlayın.</p>
+
+                    <form asp-action="Register" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="AdSoyad" class="form-label">Ad Soyad</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                <input asp-for="AdSoyad" class="form-control" placeholder="Adınız Soyadınız" />
+                            </div>
+                            <span asp-validation-for="AdSoyad" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label">E-posta Adresi</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                <input asp-for="Email" class="form-control" placeholder="ornek@email.com" />
+                            </div>
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Password" class="form-label">Şifre</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                                <input asp-for="Password" id="regPassword" class="form-control" placeholder="En az 3 karakter" />
+                                <button type="button" class="btn btn-outline-secondary" data-toggle-password="regPassword" tabindex="-1">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="ConfirmPassword" class="form-label">Şifre Tekrar</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-shield-check"></i></span>
+                                <input asp-for="ConfirmPassword" id="regConfirmPassword" class="form-control" placeholder="Şifrenizi tekrar girin" />
+                            </div>
+                            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100 py-2">
+                            <i class="bi bi-person-plus"></i>Kayıt Ol ve Devam Et
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-4 pt-3 border-top">
+                        <span class="text-muted small">Zaten hesabınız var mı?</span>
+                        <a asp-action="Login" class="fw-semibold text-decoration-none ms-1">Giriş Yap</a>
+                    </div>
+                </div>
             </div>
-            <div class="mb-3">
-                <label asp-for="Email" class="form-label">E-posta</label>
-                <input asp-for="Email" class="form-control" />
-                <span asp-validation-for="Email" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="Password" class="form-label">Şifre</label>
-                <input asp-for="Password" class="form-control" />
-                <span asp-validation-for="Password" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="ConfirmPassword" class="form-label">Şifre Tekrar</label>
-                <input asp-for="ConfirmPassword" class="form-control" />
-                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
-            </div>
-            <button type="submit" class="btn btn-success w-100">Kayıt Ol</button>
-        </form>
+        </div>
     </div>
 </div>
 

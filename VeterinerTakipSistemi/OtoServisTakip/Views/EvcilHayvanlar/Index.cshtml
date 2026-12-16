@@ -3,38 +3,98 @@
     ViewData["Title"] = "Evcil Hayvanlar";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2>Evcil Hayvanlar</h2>
-    <a asp-action="Create" class="btn btn-primary">+ Yeni Evcil Hayvan Ekle</a>
+<div class="vet-page-header">
+    <div>
+        <h2 class="vet-page-title"><i class="bi bi-heart-pulse text-primary me-2"></i>Evcil Hayvan Profilleri</h2>
+        <p class="vet-page-subtitle">Kayıtlı dostlarınızın fiziksel bilgilerini yönetin ve hızlıca randevu oluşturun.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <input type="text" class="form-control form-control-sm" style="width: 210px;" placeholder="İsim, tür veya ırk ara..." data-vet-search=".vet-pet-card" />
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i>Yeni Evcil Hayvan
+        </a>
+    </div>
 </div>
 
-<table class="table table-bordered table-striped">
-    <thead class="table-dark">
-        <tr>
-            <th>Adı</th>
-            <th>Tür</th>
-            <th>Irk</th>
-            <th>Doğum Tarihi</th>
-            <th>Kilo (kg)</th>
-            <th style="width: 180px;">İşlemler</th>
-        </tr>
-    </thead>
-    <tbody>
+@if (!Model.Any())
+{
+    <div class="vet-empty-state">
+        <div class="icon-box bg-primary bg-opacity-10 text-primary mx-auto mb-3" style="width: 64px; height: 64px; font-size: 1.8rem;">
+            <i class="bi bi-heart"></i>
+        </div>
+        <h4 class="fw-bold mb-2">Henüz Kayıtlı Evcil Hayvan Yok</h4>
+        <p class="text-muted mb-4">İlk evcil dostunuzu ekleyerek aşı takibini ve online randevu işlemlerini başlatabilirsiniz.</p>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i>İlk Kaydı Oluştur
+        </a>
+    </div>
+}
+else
+{
+    <div class="row g-4">
         @foreach (var item in Model)
         {
-            <tr>
-                <td>@item.Ad</td>
-                <td>@item.Tur</td>
-                <td>@item.Irk</td>
-                <td>@item.DogumTarihi.ToShortDateString()</td>
-                <td>@item.Kilo kg</td>
-                <td>
-                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Düzenle</a>
-                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Bu kaydı silmek istediğinize emin misiniz?');">
-                        <button type="submit" class="btn btn-sm btn-danger">Sil</button>
-                    </form>
-                </td>
-            </tr>
+            var toplamAy = Math.Max(0, ((DateTime.Today.Year - item.DogumTarihi.Year) * 12) + DateTime.Today.Month - item.DogumTarihi.Month);
+            var yasMetni = toplamAy >= 12 ? $"{toplamAy / 12} Yaş {(toplamAy % 12 > 0 ? $"{toplamAy % 12} Ay" : "")}" : $"{toplamAy} Aylık";
+            var turLower = (item.Tur ?? "").ToLower();
+            var rozetRenk = turLower.Contains("kedi") ? "bg-info text-dark" : turLower.Contains("köpek") ? "bg-warning text-dark" : "bg-success";
+
+            <div class="col-md-6 col-lg-4 vet-pet-card">
+                <div class="card vet-card h-100 p-4 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="vet-avatar" style="width: 50px; height: 50px; font-size: 1.2rem;">
+                                    @item.Ad.Substring(0, 1).ToUpper()
+                                </div>
+                                <div>
+                                    <h5 class="fw-bold mb-0 text-dark">@item.Ad</h5>
+                                    <span class="small text-muted">@(string.IsNullOrWhiteSpace(item.Irk) ? "Irk belirtilmemiş" : item.Irk)</span>
+                                </div>
+                            </div>
+                            <span class="badge @rozetRenk">@item.Tur</span>
+                        </div>
+
+                        <div class="row g-2 my-3">
+                            <div class="col-6">
+                                <div class="p-2 px-3 rounded-3 bg-light border">
+                                    <div class="small text-muted">Yaş / Doğum</div>
+                                    <div class="fw-bold text-dark small">@yasMetni</div>
+                                    <div class="text-muted" style="font-size: 0.75rem;">@item.DogumTarihi.ToString("dd.MM.yyyy")</div>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="p-2 px-3 rounded-3 bg-light border">
+                                    <div class="small text-muted">Güncel Ağırlık</div>
+                                    <div class="fw-bold text-primary fs-6">@item.Kilo.ToString("0.0") kg</div>
+                                    <div class="text-muted" style="font-size: 0.75rem;">Kayıt #@item.Id</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div class="d-flex gap-1">
+                            <a asp-controller="Randevular" asp-action="Create" class="btn btn-sm btn-success">
+                                <i class="bi bi-calendar-plus"></i>Randevu
+                            </a>
+                            <a asp-controller="AsiKayitlari" asp-action="Create" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-shield-plus"></i>Aşı
+                            </a>
+                        </div>
+                        <div class="d-flex gap-1">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary" title="Düzenle">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('@item.Ad kaydını silmek istediğinize emin misiniz?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Sil">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
         }
-    </tbody>
-</table>
+    </div>
+}

@@ -3,36 +3,74 @@
     ViewData["Title"] = "Yeni Evcil Hayvan Ekle";
 }
 
-<h2>Yeni Evcil Hayvan Ekle</h2>
-<hr />
-<form asp-action="Create" method="post" class="col-md-6">
-    <div class="mb-3">
-        <label asp-for="Ad" class="form-label">Adı</label>
-        <input asp-for="Ad" class="form-control" />
-        <span asp-validation-for="Ad" class="text-danger"></span>
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="vet-form-card">
+            <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+                <div class="icon-box bg-primary bg-opacity-10 text-primary">
+                    <i class="bi bi-heart-pulse"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold mb-0">Yeni Evcil Hayvan Kaydı</h3>
+                    <p class="text-muted small mb-0">Dostunuzun temel sağlık ve kimlik bilgilerini tanımlayın.</p>
+                </div>
+            </div>
+
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Ad" class="form-label">Hayvan Adı</label>
+                        <input asp-for="Ad" class="form-control" placeholder="Örn: Pamuk, Karabaş" />
+                        <span asp-validation-for="Ad" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Tur" class="form-label">Tür</label>
+                        <input asp-for="Tur" list="turListesi" class="form-control" placeholder="Kedi, Köpek, Kuş..." />
+                        <datalist id="turListesi">
+                            <option value="Kedi"></option>
+                            <option value="Köpek"></option>
+                            <option value="Kuş"></option>
+                            <option value="Tavşan"></option>
+                            <option value="Egzotik"></option>
+                        </datalist>
+                        <span asp-validation-for="Tur" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-12">
+                        <label asp-for="Irk" class="form-label">Irk (Opsiyonel)</label>
+                        <input asp-for="Irk" class="form-control" placeholder="Örn: Tekir, Golden Retriever, British Shorthair" />
+                        <span asp-validation-for="Irk" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="DogumTarihi" class="form-label">Doğum Tarihi</label>
+                        <input asp-for="DogumTarihi" type="date" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="DogumTarihi" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Kilo" class="form-label">Kilo (kg)</label>
+                        <div class="input-group">
+                            <input asp-for="Kilo" type="number" step="0.1" class="form-control" placeholder="4.5" />
+                            <span class="input-group-text">kg</span>
+                        </div>
+                        <span asp-validation-for="Kilo" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                    <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-lg"></i>Kaydet
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
-    <div class="mb-3">
-        <label asp-for="Tur" class="form-label">Tür (Kedi, Köpek vb.)</label>
-        <input asp-for="Tur" class="form-control" />
-        <span asp-validation-for="Tur" class="text-danger"></span>
-    </div>
-    <div class="mb-3">
-        <label asp-for="Irk" class="form-label">Irk</label>
-        <input asp-for="Irk" class="form-control" />
-    </div>
-    <div class="mb-3">
-        <label asp-for="DogumTarihi" class="form-label">Doğum Tarihi</label>
-        <input asp-for="DogumTarihi" type="date" class="form-control" />
-        <span asp-validation-for="DogumTarihi" class="text-danger"></span>
-    </div>
-    <div class="mb-3">
-        <label asp-for="Kilo" class="form-label">Kilo (kg)</label>
-        <input asp-for="Kilo" type="number" step="0.1" class="form-control" />
-        <span asp-validation-for="Kilo" class="text-danger"></span>
-    </div>
-    <button type="submit" class="btn btn-success">Kaydet</button>
-    <a asp-action="Index" class="btn btn-secondary">İptal</a>
-</form>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

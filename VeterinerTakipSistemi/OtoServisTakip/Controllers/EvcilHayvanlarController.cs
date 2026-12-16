@@ -26,7 +26,7 @@ namespace VeterinerTakipSistemi.Controllers
             if (!IsStaff)
                 query = query.Where(e => e.SahipId == CurrentUserId);
 
-            return View(await query.ToListAsync());
+            return View(await query.OrderBy(e => e.Ad).ToListAsync());
         }
 
         public IActionResult Create() => View();
@@ -41,6 +41,7 @@ namespace VeterinerTakipSistemi.Controllers
                 evcilHayvan.SahipId = CurrentUserId;
                 _context.Add(evcilHayvan);
                 await _context.SaveChangesAsync();
+                TempData["Basari"] = $"{evcilHayvan.Ad} başarıyla kaydedildi.";
                 return RedirectToAction(nameof(Index));
             }
             return View(evcilHayvan);
@@ -79,6 +80,7 @@ namespace VeterinerTakipSistemi.Controllers
                 mevcut.DogumTarihi = model.DogumTarihi;
                 mevcut.Kilo = model.Kilo;
                 await _context.SaveChangesAsync();
+                TempData["Basari"] = $"{mevcut.Ad} bilgileri güncellendi.";
                 return RedirectToAction(nameof(Index));
             }
             return View(model);
@@ -94,8 +96,16 @@ namespace VeterinerTakipSistemi.Controllers
             if (!IsStaff && hayvan.SahipId != CurrentUserId)
                 return Forbid();
 
+            bool randevusuVar = await _context.Randevular.AnyAsync(r => r.EvcilHayvanId == id);
+            if (randevusuVar)
+            {
+                TempData["Hata"] = $"{hayvan.Ad} adına kayıtlı randevular bulunduğu için silinemez. Önce ilgili randevuları iptal edin.";
+                return RedirectToAction(nameof(Index));
+            }
+
             _context.EvcilHayvanlar.Remove(hayvan);
             await _context.SaveChangesAsync();
+            TempData["Basari"] = $"{hayvan.Ad} kaydı silindi.";
             return RedirectToAction(nameof(Index));
         }
     }
