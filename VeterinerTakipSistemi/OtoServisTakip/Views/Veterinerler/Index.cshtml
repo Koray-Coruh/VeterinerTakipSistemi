@@ -6,7 +6,7 @@
 <div class="vet-page-header">
     <div>
         <h2 class="vet-page-title"><i class="bi bi-person-badge text-primary me-2"></i>Veteriner Hekim Kadrosu</h2>
-        <p class="vet-page-subtitle">Hekimlerin uzmanlık alanlarını ve randevu alınabilir mesai saatlerini yönetin.</p>
+        <p class="vet-page-subtitle">Hekimlerin uzmanlık alanlarını, verebildiği hizmetleri ve mesai saatlerini yönetin.</p>
     </div>
     <a asp-action="Create" class="btn btn-primary">
         <i class="bi bi-plus-lg"></i>Yeni Veteriner Ekle
@@ -20,6 +20,7 @@
                 <tr>
                     <th>Veteriner Hekim</th>
                     <th>Uzmanlık Alanı</th>
+                    <th>Verebildiği Hizmetler</th>
                     <th>Mesai Saatleri</th>
                     <th class="text-end">İşlemler</th>
                 </tr>
@@ -39,6 +40,9 @@
                             <span class="badge bg-primary bg-opacity-10 text-primary">
                                 @(string.IsNullOrWhiteSpace(item.UzmanlikAlani) ? "Genel Klinik" : item.UzmanlikAlani)
                             </span>
+                        </td>
+                        <td class="small text-muted">
+                            @(string.IsNullOrWhiteSpace(item.VerebildigiHizmetler) ? "Tüm klinik hizmetleri" : item.VerebildigiHizmetler)
                         </td>
                         <td>
                             <span class="badge bg-light text-dark border">

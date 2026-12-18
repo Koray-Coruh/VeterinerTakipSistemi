@@ -12,7 +12,7 @@
                 </div>
                 <div>
                     <h3 class="fw-bold mb-0">Veteriner Hekim Düzenle</h3>
-                    <p class="text-muted small mb-0">Uzmanlık alanı ve mesai saatlerini güncelleyin.</p>
+                    <p class="text-muted small mb-0">Uzmanlık alanı, verebildiği hizmetler ve mesai saatlerini güncelleyin.</p>
                 </div>
             </div>
 
@@ -31,6 +31,12 @@
                     <div class="col-md-6">
                         <label asp-for="UzmanlikAlani" class="form-label">Uzmanlık Alanı</label>
                         <input asp-for="UzmanlikAlani" class="form-control" />
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="VerebildigiHizmetler" class="form-label">Verebildiği Hizmetler</label>
+                        <input asp-for="VerebildigiHizmetler" class="form-control" placeholder="Örn: Genel Muayene, Aşı, Cerrahi" />
+                        <span asp-validation-for="VerebildigiHizmetler" class="text-danger small"></span>
                     </div>
 
                     <div class="col-md-6">

@@ -22,13 +22,19 @@
                 <div class="row g-3">
                     <div class="col-md-6">
                         <label asp-for="AdSoyad" class="form-label">Ad Soyad</label>
-                        <input asp-for="AdSoyad" class="form-control" placeholder="Örn: Dr. Mehmet Demir" />
+                        <input asp-for="AdSoyad" class="form-control" placeholder="Örn: Dr. Selim Karahan" />
                         <span asp-validation-for="AdSoyad" class="text-danger small"></span>
                     </div>
 
                     <div class="col-md-6">
                         <label asp-for="UzmanlikAlani" class="form-label">Uzmanlık Alanı</label>
                         <input asp-for="UzmanlikAlani" class="form-control" placeholder="Örn: Cerrahi, Dahiliye, Egzotik" />
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="VerebildigiHizmetler" class="form-label">Verebildiği Hizmetler</label>
+                        <input asp-for="VerebildigiHizmetler" class="form-control" placeholder="Örn: Genel Muayene, Karma Aşı, Kuduz Aşısı, Kısırlaştırma" />
+                        <span asp-validation-for="VerebildigiHizmetler" class="text-danger small"></span>
                     </div>
 
                     <div class="col-md-6">
