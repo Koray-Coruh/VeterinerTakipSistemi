@@ -233,8 +233,16 @@ namespace VeterinerTakipSistemi.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("Durum")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("EvcilHayvanId")
                         .HasColumnType("int");
+
+                    b.Property<string>("Notlar")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
 
                     b.Property<DateTime?>("SonrakiDozTarihi")
                         .HasColumnType("datetime2");
@@ -295,11 +303,13 @@ namespace VeterinerTakipSistemi.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Aciklama")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
 
                     b.Property<string>("Ad")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<int>("SureDakika")
                         .HasColumnType("int");
@@ -365,7 +375,8 @@ namespace VeterinerTakipSistemi.Migrations
 
                     b.Property<string>("AdSoyad")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<TimeSpan>("BaslangicSaati")
                         .HasColumnType("time");
@@ -377,7 +388,12 @@ namespace VeterinerTakipSistemi.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("UzmanlikAlani")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("VerebildigiHizmetler")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
 
                     b.HasKey("Id");
 

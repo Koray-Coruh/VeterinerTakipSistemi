@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -23,14 +24,32 @@ namespace VeterinerTakipSistemi.Controllers
         {
             var bugun = DateTime.Today;
             var otuzGunSonra = bugun.AddDays(30);
+            bool isAdmin = User.IsInRole("Admin");
 
-            var bekleyenRandevular = await _context.Randevular
+            var bekleyenRandevuQuery = _context.Randevular
                 .Include(r => r.EvcilHayvan)
                 .Include(r => r.Veteriner)
                 .Include(r => r.Hizmet)
-                .Where(r => r.Durum == "Bekliyor")
-                .OrderBy(r => r.RandevuTarihi)
-                .ToListAsync();
+                .Where(r => r.Durum == "Bekliyor");
+
+            List<Randevu> bekleyenRandevular;
+            if (!isAdmin)
+            {
+                var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                var vet = await _context.Veterinerler.FirstOrDefaultAsync(v => v.UserId == currentUserId);
+                bekleyenRandevular = vet == null
+                    ? new List<Randevu>()
+                    : await bekleyenRandevuQuery
+                        .Where(r => r.VeterinerId == vet.Id)
+                        .OrderBy(r => r.RandevuTarihi)
+                        .ToListAsync();
+            }
+            else
+            {
+                bekleyenRandevular = await bekleyenRandevuQuery
+                    .OrderBy(r => r.RandevuTarihi)
+                    .ToListAsync();
+            }
 
             var bekleyenAsilar = await _context.AsiKayitlari
                 .Include(a => a.EvcilHayvan)

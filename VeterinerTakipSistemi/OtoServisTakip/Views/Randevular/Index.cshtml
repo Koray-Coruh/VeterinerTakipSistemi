@@ -65,8 +65,7 @@ else
                             </td>
                             <td class="fw-semibold">@item.EvcilHayvan?.Ad</td>
                             <td>@item.Veteriner?.AdSoyad</td>
-                            <td><span class="badge bg-light text-dark border">@item.Hizmet?.Ad</span></td>
-                            <td class="fw-bold text-success">@item.Ucret.ToString("N2") ₺</td>
+<td><span class="badge bg-light text-dark border">@item.Hizmet?.Ad (@item.Hizmet?.SureDakika dk)</span></td>                            <td class="fw-bold text-success">@item.Ucret.ToString("N2") ₺</td>
                             <td>
                                 <span class="badge @(item.Durum == "Onaylandı" ? "bg-success" : item.Durum == "Reddedildi" ? "bg-danger" : item.Durum == "Tamamlandı" ? "bg-primary" : "bg-warning text-dark")">
                                     @item.Durum
@@ -106,6 +105,9 @@ else
                                         <i class="bi bi-journal-plus"></i>Not Gir
                                     </a>
                                 }
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary" title="Düzenle">
+    <i class="bi bi-pencil"></i>
+</a>
                                 <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Bu randevuyu silmek istediğinize emin misiniz?');">
                                     <button type="submit" class="btn btn-sm btn-outline-danger" title="Sil">
                                         <i class="bi bi-trash"></i>

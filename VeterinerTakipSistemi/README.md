@@ -83,7 +83,7 @@ erDiagram
         string MuayeneNotu
     }
 
-    ```
+```
 
 ---
 

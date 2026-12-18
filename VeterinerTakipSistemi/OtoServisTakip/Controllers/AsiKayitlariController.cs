@@ -112,6 +112,10 @@ namespace VeterinerTakipSistemi.Controllers
             if (!IsStaff && mevcut.EvcilHayvan?.SahipId != CurrentUserId)
                 return Forbid();
 
+            var hedefHayvan = await _context.EvcilHayvanlar.FindAsync(model.EvcilHayvanId);
+            if (hedefHayvan == null || (!IsStaff && hedefHayvan.SahipId != CurrentUserId))
+                return Forbid();
+
             ModelState.Remove("Durum");
             if (ModelState.IsValid)
             {

@@ -53,14 +53,7 @@ app.MapControllerRoute(
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    await db.Database.ExecuteSqlRawAsync(@"
-        IF COL_LENGTH('dbo.AsiKayitlari', 'Durum') IS NULL
-            ALTER TABLE dbo.AsiKayitlari ADD Durum nvarchar(max) NOT NULL DEFAULT N'Bekliyor';
-        IF COL_LENGTH('dbo.AsiKayitlari', 'Notlar') IS NULL
-            ALTER TABLE dbo.AsiKayitlari ADD Notlar nvarchar(250) NULL;
-        IF COL_LENGTH('dbo.Veterinerler', 'VerebildigiHizmetler') IS NULL
-            ALTER TABLE dbo.Veterinerler ADD VerebildigiHizmetler nvarchar(250) NULL;
-    ");
+    await db.Database.MigrateAsync();
 }
 
 await DbSeeder.SeedAsync(app.Services);

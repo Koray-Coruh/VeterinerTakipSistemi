@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VeterinerTakipSistemi.Data;
 using VeterinerTakipSistemi.Models;
@@ -18,6 +20,9 @@ namespace VeterinerTakipSistemi.Controllers
             _context = context;
             _randevuService = randevuService;
         }
+
+        private string CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
+        private bool IsStaff => User.IsInRole("Admin") || User.IsInRole("Veteriner");
 
         // GET: api/klinik/veterinerler?uzmanlik=Cerrahi
         [HttpGet("veterinerler")]
@@ -51,12 +56,16 @@ namespace VeterinerTakipSistemi.Controllers
         }
 
         // GET: api/klinik/asi-takvimi/1
+        [Authorize]
         [HttpGet("asi-takvimi/{hayvanId}")]
         public async Task<ActionResult<IEnumerable<AsiKaydiDto>>> GetAsiTakvimi(int hayvanId)
         {
             var hayvan = await _context.EvcilHayvanlar.FindAsync(hayvanId);
             if (hayvan == null)
                 return NotFound(new { mesaj = "Evcil hayvan bulunamadı." });
+
+            if (!IsStaff && hayvan.SahipId != CurrentUserId)
+                return Forbid();
 
             var asilar = await _context.AsiKayitlari
                 .Where(a => a.EvcilHayvanId == hayvanId)
@@ -74,12 +83,13 @@ namespace VeterinerTakipSistemi.Controllers
         }
 
         // GET: api/klinik/ciro-raporu
+        [Authorize(Roles = "Admin,Veteriner")]
         [HttpGet("ciro-raporu")]
         public async Task<ActionResult<IEnumerable<CiroRaporuDto>>> GetCiroRaporu()
         {
             var rapor = await _context.Randevular
                 .Include(r => r.Hizmet)
-                .Where(r => r.Durum != "Reddedildi")
+                .Where(r => r.Durum != "Reddedildi" && r.Hizmet != null)
                 .GroupBy(r => r.Hizmet!.Ad)
                 .Select(g => new CiroRaporuDto
                 {
@@ -93,9 +103,17 @@ namespace VeterinerTakipSistemi.Controllers
         }
 
         // POST: api/klinik/randevular
+        [Authorize]
         [HttpPost("randevular")]
         public async Task<IActionResult> PostRandevu([FromBody] RandevuOlusturDto dto)
         {
+            var hayvan = await _context.EvcilHayvanlar.FindAsync(dto.EvcilHayvanId);
+            if (hayvan == null)
+                return NotFound(new { mesaj = "Evcil hayvan bulunamadı." });
+
+            if (!IsStaff && hayvan.SahipId != CurrentUserId)
+                return Forbid();
+
             var randevu = new Randevu
             {
                 EvcilHayvanId = dto.EvcilHayvanId,
@@ -108,7 +126,7 @@ namespace VeterinerTakipSistemi.Controllers
             if (!basarili)
                 return BadRequest(new { mesaj });
 
-            return CreatedAtAction(nameof(GetCiroRaporu), new { id = randevu.Id }, new { id = randevu.Id, mesaj });
+            return Created($"/api/klinik/randevular/{randevu.Id}", new { id = randevu.Id, mesaj });
         }
     }
 }

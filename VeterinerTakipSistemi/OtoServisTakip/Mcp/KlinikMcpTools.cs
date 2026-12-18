@@ -72,9 +72,12 @@ namespace VeterinerTakipSistemi.Mcp
             [Description("Evcil hayvanın adı")] string hayvanAdi)
         {
             var userId = GetCurrentUserId();
+            if (string.IsNullOrEmpty(userId))
+                return "Yetkisiz erişim. Lütfen giriş yapın.";
+
             var query = _context.EvcilHayvanlar.Where(e => e.Ad.ToLower() == hayvanAdi.ToLower());
 
-            if (!IsStaff() && !string.IsNullOrEmpty(userId))
+            if (!IsStaff())
                 query = query.Where(e => e.SahipId == userId);
 
             var hayvan = await query.FirstOrDefaultAsync();
@@ -103,12 +106,15 @@ namespace VeterinerTakipSistemi.Mcp
             [Description("Hizmet ID")] int hizmetId,
             [Description("Randevu tarih ve saati (YYYY-MM-DD HH:mm)")] string randevuTarihi)
         {
+            var userId = GetCurrentUserId();
+            if (string.IsNullOrEmpty(userId))
+                return "Yetkisiz erişim. Lütfen giriş yapın.";
+
             if (!DateTime.TryParse(randevuTarihi, out var tarih))
                 return "Geçersiz tarih formatı. Örnek: 2026-12-20 14:00";
 
-            var userId = GetCurrentUserId();
             var hayvan = await _context.EvcilHayvanlar.FindAsync(evcilHayvanId);
-            if (hayvan == null || (!IsStaff() && !string.IsNullOrEmpty(userId) && hayvan.SahipId != userId))
+            if (hayvan == null || (!IsStaff() && hayvan.SahipId != userId))
                 return "Bu evcil hayvan için randevu oluşturma yetkiniz yok veya kayıt bulunamadı.";
 
             var randevu = new Randevu

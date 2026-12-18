@@ -33,15 +33,15 @@ namespace VeterinerTakipSistemi.Controllers
             return vet?.Id;
         }
 
-        private async Task DropdownlariYukleAsync()
+        private async Task DropdownlariYukleAsync(int? seciliHayvan = null, int? seciliVet = null, int? seciliHizmet = null)
         {
             var hayvanQuery = _context.EvcilHayvanlar.AsQueryable();
             if (!IsStaff)
                 hayvanQuery = hayvanQuery.Where(e => e.SahipId == CurrentUserId);
 
-            ViewBag.EvcilHayvanId = new SelectList(await hayvanQuery.ToListAsync(), "Id", "Ad");
-            ViewBag.VeterinerId = new SelectList(await _context.Veterinerler.ToListAsync(), "Id", "AdSoyad");
-            ViewBag.HizmetId = new SelectList(await _context.Hizmetler.ToListAsync(), "Id", "Ad");
+            ViewBag.EvcilHayvanId = new SelectList(await hayvanQuery.ToListAsync(), "Id", "Ad", seciliHayvan);
+            ViewBag.VeterinerId = new SelectList(await _context.Veterinerler.ToListAsync(), "Id", "AdSoyad", seciliVet);
+            ViewBag.HizmetId = new SelectList(await _context.Hizmetler.ToListAsync(), "Id", "Ad", seciliHizmet);
         }
 
         public async Task<IActionResult> Index()
@@ -55,8 +55,10 @@ namespace VeterinerTakipSistemi.Controllers
             if (IsVeteriner)
             {
                 var vetId = await GetCurrentVeterinerIdAsync();
-                if (vetId.HasValue)
-                    query = query.Where(r => r.VeterinerId == vetId.Value);
+                if (!vetId.HasValue)
+                    return View(new List<Randevu>());
+
+                query = query.Where(r => r.VeterinerId == vetId.Value);
             }
             else if (!IsAdmin)
             {
@@ -88,7 +90,69 @@ namespace VeterinerTakipSistemi.Controllers
             }
 
             ModelState.AddModelError(string.Empty, mesaj);
-            await DropdownlariYukleAsync();
+            await DropdownlariYukleAsync(randevu.EvcilHayvanId, randevu.VeterinerId, randevu.HizmetId);
+            return View(randevu);
+        }
+
+        public async Task<IActionResult> Edit(int? id)
+        {
+            if (id == null) return NotFound();
+
+            var randevu = await _context.Randevular
+                .Include(r => r.EvcilHayvan)
+                .FirstOrDefaultAsync(r => r.Id == id);
+            if (randevu == null) return NotFound();
+
+            if (IsVeteriner)
+            {
+                var vetId = await GetCurrentVeterinerIdAsync();
+                if (!vetId.HasValue || randevu.VeterinerId != vetId.Value)
+                    return Forbid();
+            }
+            else if (!IsAdmin && randevu.EvcilHayvan?.SahipId != CurrentUserId)
+            {
+                return Forbid();
+            }
+
+            await DropdownlariYukleAsync(randevu.EvcilHayvanId, randevu.VeterinerId, randevu.HizmetId);
+            return View(randevu);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, Randevu randevu)
+        {
+            if (id != randevu.Id) return NotFound();
+
+            var mevcut = await _context.Randevular
+                .Include(r => r.EvcilHayvan)
+                .FirstOrDefaultAsync(r => r.Id == id);
+            if (mevcut == null) return NotFound();
+
+            if (IsVeteriner)
+            {
+                var vetId = await GetCurrentVeterinerIdAsync();
+                if (!vetId.HasValue || mevcut.VeterinerId != vetId.Value)
+                    return Forbid();
+            }
+            else if (!IsAdmin && mevcut.EvcilHayvan?.SahipId != CurrentUserId)
+            {
+                return Forbid();
+            }
+
+            var hedefHayvan = await _context.EvcilHayvanlar.FindAsync(randevu.EvcilHayvanId);
+            if (hedefHayvan == null || (!IsStaff && hedefHayvan.SahipId != CurrentUserId))
+                return Forbid();
+
+            var (basarili, mesaj) = await _randevuService.RandevuGuncelleAsync(id, randevu, IsStaff);
+            if (basarili)
+            {
+                TempData["Basari"] = mesaj;
+                return RedirectToAction(nameof(Index));
+            }
+
+            ModelState.AddModelError(string.Empty, mesaj);
+            await DropdownlariYukleAsync(randevu.EvcilHayvanId, randevu.VeterinerId, randevu.HizmetId);
             return View(randevu);
         }
 
@@ -103,7 +167,7 @@ namespace VeterinerTakipSistemi.Controllers
             if (IsVeteriner)
             {
                 var vetId = await GetCurrentVeterinerIdAsync();
-                if (vetId.HasValue && randevu.VeterinerId != vetId.Value)
+                if (!vetId.HasValue || randevu.VeterinerId != vetId.Value)
                     return Forbid();
             }
 
@@ -131,7 +195,7 @@ namespace VeterinerTakipSistemi.Controllers
             if (IsVeteriner)
             {
                 var vetId = await GetCurrentVeterinerIdAsync();
-                if (vetId.HasValue && randevu.VeterinerId != vetId.Value)
+                if (!vetId.HasValue || randevu.VeterinerId != vetId.Value)
                     return Forbid();
             }
 
@@ -149,7 +213,7 @@ namespace VeterinerTakipSistemi.Controllers
             if (IsVeteriner)
             {
                 var vetId = await GetCurrentVeterinerIdAsync();
-                if (vetId.HasValue && randevu.VeterinerId != vetId.Value)
+                if (!vetId.HasValue || randevu.VeterinerId != vetId.Value)
                     return Forbid();
             }
 
